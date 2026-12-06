@@ -193,6 +193,33 @@
       margin-bottom: 20px;
     }
 
+    .contact-form {
+      max-width: 600px;
+      margin: 30px auto 0;
+      display: grid;
+      gap: 15px;
+      text-align: left;
+    }
+
+    .contact-form input,
+    .contact-form textarea {
+      width: 100%;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 16px;
+    }
+
+    .contact-form textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .contact-status {
+      min-height: 24px;
+      text-align: center;
+    }
+
     footer {
       background: black;
       color: white;
@@ -385,6 +412,15 @@
   <section class="contact" id="contact">
     <h2>Contact Us</h2>
 
+    <form class="contact-form" id="contact-form">
+      <input type="text" name="name" placeholder="Your name" maxlength="100" required />
+      <input type="email" name="email" placeholder="Your email" maxlength="254" required />
+      <input type="tel" name="phone" placeholder="Your phone number" maxlength="50" />
+      <textarea name="message" placeholder="Tell us about your event or order" maxlength="5000" required></textarea>
+      <button type="submit" class="btn">Send Inquiry</button>
+      <p class="contact-status" id="contact-status" role="status"></p>
+    </form>
+
     <p>📍 Nigeria</p>
 
     <br />
@@ -426,6 +462,37 @@
   </section>
 
   <footer>© 2026 DorisA Kitchen & Confectionery | Established 2010</footer>
+
+  <script>
+    const contactForm = document.getElementById("contact-form");
+    const contactStatus = document.getElementById("contact-status");
+
+    contactForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      contactStatus.textContent = "Sending...";
+
+      const formData = new FormData(contactForm);
+      const payload = Object.fromEntries(formData.entries());
+
+      try {
+        const response = await fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || "Unable to send your inquiry.");
+        }
+
+        contactForm.reset();
+        contactStatus.textContent = result.message;
+      } catch (error) {
+        contactStatus.textContent = error.message;
+      }
+    });
+  </script>
 </body>
 
 </html>
